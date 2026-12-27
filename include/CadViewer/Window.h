@@ -15,7 +15,7 @@ namespace CadViewer
     class Window
     {
     public:
-        enum MenuAction { NoAction=0, Iso=1, Front=2, Top=3, Right=4, Bottom=5, Left=6, Shaded=7, Wireframe=8, ResetView=9 };
+        enum MenuAction { NoAction=0, Iso=1, Front=2, Top=3, Right=4, Bottom=5, Left=6, Shaded=7, Wireframe=8, ResetView=9, ClearSelection=10 };
         Window(int width, int height, const char* title);
         ~Window();
 

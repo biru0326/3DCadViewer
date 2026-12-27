@@ -27,5 +27,6 @@ namespace CadViewer
         float m_distance = 13.0f;
         glm::vec3 m_target{0.0f, 0.5f, 0.0f};
         bool m_wireframe = false;
+        int m_selection = 0;
     };
 }

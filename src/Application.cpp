@@ -22,7 +22,9 @@ namespace CadViewer
         GLFWwindow* handle = m_window.GetHandle();
         int oldSpace=0, oldLeft=0, oldRight=0, oldReverse=0, oldWire=0;
         int oldViews[6]{};
+        int oldMouseLeft=0, oldEscape=0;
         double oldX=0.0, oldY=0.0;
+        double mouseStartX=0.0, mouseStartY=0.0;
         glfwGetCursorPos(handle, &oldX, &oldY);
         while (!m_window.ShouldClose())
         {
@@ -45,18 +47,37 @@ namespace CadViewer
             const float viewPitch[6] = { .615f, 0.0f, pi*.5f-.015f, 0.0f, -pi*.5f+.015f, 0.0f };
             for (int i=0; i<6; ++i) {
                 int key = GLFW_KEY_1 + i, down=pressed(key);
-                if (down && !oldViews[i]) { m_yaw=viewYaw[i]; m_pitch=viewPitch[i]; m_target={0.0f,.5f,0.0f}; m_distance=13.0f; }
+                if (down && !oldViews[i]) { m_yaw=viewYaw[i]; m_pitch=viewPitch[i]; m_target={0.0f,0.0f,0.0f}; m_distance=13.0f; }
                 oldViews[i]=down;
             }
             if (menuAction>=Window::Iso && menuAction<=Window::Left) {
                 int i=menuAction-Window::Iso;
-                m_yaw=viewYaw[i]; m_pitch=viewPitch[i]; m_target={0.0f,.5f,0.0f}; m_distance=13.0f;
+                m_yaw=viewYaw[i]; m_pitch=viewPitch[i]; m_target={0.0f,0.0f,0.0f}; m_distance=13.0f;
             } else if (menuAction==Window::Wireframe) m_wireframe=true;
             else if (menuAction==Window::Shaded) m_wireframe=false;
-            else if (menuAction==Window::ResetView) { m_yaw=.78f; m_pitch=.52f; m_distance=13.0f; m_target={0.0f,.5f,0.0f}; m_wireframe=false; }
+            else if (menuAction==Window::ResetView) { m_yaw=.78f; m_pitch=.52f; m_distance=13.0f; m_target={0.0f,0.0f,0.0f}; m_wireframe=false; m_selection=0; m_renderer.SetSelection(0); }
+            else if (menuAction==Window::ClearSelection) { m_selection=0; m_renderer.SetSelection(0); }
+            int escape=pressed(GLFW_KEY_ESCAPE);
+            if (escape && !oldEscape) { m_selection=0; m_renderer.SetSelection(0); }
+            oldEscape=escape;
             double cursorX=0.0, cursorY=0.0; glfwGetCursorPos(handle, &cursorX, &cursorY);
             double dx=cursorX-oldX, dy=cursorY-oldY; oldX=cursorX; oldY=cursorY;
-            if (glfwGetMouseButton(handle, GLFW_MOUSE_BUTTON_LEFT)==GLFW_PRESS) {
+            int mouseLeft=glfwGetMouseButton(handle, GLFW_MOUSE_BUTTON_LEFT)==GLFW_PRESS;
+            if (mouseLeft && !oldMouseLeft) { mouseStartX=cursorX; mouseStartY=cursorY; }
+            if (!mouseLeft && oldMouseLeft && std::hypot(cursorX-mouseStartX,cursorY-mouseStartY)<5.0) {
+                int windowW=0,windowH=0,frameW=0,frameH=0;
+                glfwGetWindowSize(handle,&windowW,&windowH); glfwGetFramebufferSize(handle,&frameW,&frameH);
+                double px=windowW>0?cursorX*frameW/windowW:cursorX;
+                double py=windowH>0?cursorY*frameH/windowH:cursorY;
+                int picked=m_renderer.PickFace(px,py,frameW,frameH,m_time,m_yaw,m_pitch,m_distance,m_target);
+                bool toggle=pressed(GLFW_KEY_LEFT_CONTROL)||pressed(GLFW_KEY_RIGHT_CONTROL);
+                if (picked==0) { if(toggle) m_selection=0; }
+                else if (toggle && picked==m_selection) m_selection=0;
+                else m_selection=picked;
+                m_renderer.SetSelection(m_selection);
+            }
+            oldMouseLeft=mouseLeft;
+            if (mouseLeft && std::hypot(cursorX-mouseStartX,cursorY-mouseStartY)>=5.0) {
                 m_yaw -= static_cast<float>(dx)*.008f;
                 m_pitch = std::clamp(m_pitch + static_cast<float>(dy)*.008f, -1.52f, 1.52f);
             }
@@ -78,7 +99,7 @@ namespace CadViewer
             std::string title = "CadViewer | " + std::string(m_playing ? (m_reverse ? "Reverse" : "Playing") : "Paused") +
                 " | " + (collision ? "COLLISION" : "Clear") + " | T " + std::to_string(toolX).substr(0,5) +
                 "  Part " + std::to_string(partX).substr(0,5) + " | " + std::to_string(int(m_time*5)) + "%" +
-                " | L-drag orbit M-drag pan wheel zoom | 1-6 views W wireframe";
+                " | Click face select, Ctrl+click toggle, Esc clear | L-drag orbit M-drag pan wheel zoom";
             glfwSetWindowTitle(handle, title.c_str());
             m_renderer.Render(m_time, m_playing, m_reverse, m_speed, m_yaw, m_pitch, m_distance, m_target, m_wireframe);
 

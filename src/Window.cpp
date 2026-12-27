@@ -49,7 +49,8 @@ namespace CadViewer
         AppendMenuW(view, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(view, MF_STRING, Shaded, L"Shaded view");
         AppendMenuW(view, MF_STRING, Wireframe, L"Wireframe view\tW");
-        AppendMenuW(view, MF_STRING, ResetView, L"Reset camera");
+        AppendMenuW(view, MF_STRING, ResetView, L"Reset view to origin");
+        AppendMenuW(view, MF_STRING, ClearSelection, L"Clear face selection\tEsc");
         AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(view), L"View");
         SetMenu(native, bar); DrawMenuBar(native);
         SetWindowLongPtrW(native, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
@@ -112,7 +113,7 @@ namespace CadViewer
         auto* self=reinterpret_cast<Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (self && message==WM_COMMAND) {
             int command=LOWORD(wParam);
-            if (command>=Iso && command<=ResetView) { self->m_menuAction=command; return 0; }
+            if (command>=Iso && command<=ClearSelection) { self->m_menuAction=command; return 0; }
         }
         if (self && message==WM_CONTEXTMENU) {
             HMENU popup=CreatePopupMenu();
@@ -125,11 +126,12 @@ namespace CadViewer
             AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
             AppendMenuW(popup, MF_STRING, Shaded, L"Shaded view");
             AppendMenuW(popup, MF_STRING, Wireframe, L"Wireframe view");
-            AppendMenuW(popup, MF_STRING, ResetView, L"Reset camera");
+            AppendMenuW(popup, MF_STRING, ResetView, L"Reset view to origin");
+            AppendMenuW(popup, MF_STRING, ClearSelection, L"Clear face selection");
             POINT point{static_cast<short>(LOWORD(lParam)), static_cast<short>(HIWORD(lParam))};
             if (point.x==-1 && point.y==-1) { RECT r{}; GetWindowRect(hwnd,&r); point={r.left+200,r.top+120}; }
             UINT selected=TrackPopupMenu(popup, TPM_RIGHTBUTTON|TPM_RETURNCMD, point.x, point.y, 0, hwnd, nullptr);
-            if (selected>=Iso && selected<=ResetView) self->m_menuAction=static_cast<int>(selected);
+            if ((selected>=Iso && selected<=ResetView) || selected==ClearSelection) self->m_menuAction=static_cast<int>(selected);
             DestroyMenu(popup);
             return 0;
         }
