@@ -74,16 +74,27 @@ namespace CadViewer
         glDrawArrays(GL_TRIANGLES, 0, 36);
     }
 
-    void Renderer::Render(float time, bool playing, bool reverse, float speed)
+    void Renderer::Render(float time, bool playing, bool reverse, float speed,
+                          float yaw, float pitch, float distance, const glm::vec3& target, bool wireframe)
     {
         GLFWwindow* window = glfwGetCurrentContext(); int width=0, height=0;
         glfwGetFramebufferSize(window, &width, &height); if (height < 1) return;
         glViewport(0,0,width,height); glClearColor(0.055f,0.075f,0.105f,1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-        glm::mat4 projection = glm::perspective(glm::radians(42.0f), float(width)/float(height), .1f, 100.0f);
-        glm::mat4 view = glm::lookAt(glm::vec3(8,7,10), glm::vec3(0,1,0), glm::vec3(0,1,0));
+        glm::mat4 projection = glm::perspective(glm::radians(42.0f), float(width)/float(height), .1f, 150.0f);
+        glm::vec3 camera = target + distance * glm::vec3(std::cos(pitch)*std::sin(yaw), std::sin(pitch), std::cos(pitch)*std::cos(yaw));
+        glm::mat4 view = glm::lookAt(camera, target, std::abs(std::cos(pitch)) < .08f ? glm::vec3(0,0,1) : glm::vec3(0,1,0));
         glm::mat4 vp = projection * view;
+        glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
         glUseProgram(m_program); glBindVertexArray(m_vao);
+        // World grid and RGB world axes.
+        for (int i=-10; i<=10; ++i) {
+            DrawBox(vp,{float(i),-.46f,0},{.012f,.012f,20.0f},{.18f,.23f,.29f});
+            DrawBox(vp,{0,-.46f,float(i)},{20.0f,.012f,.012f},{.18f,.23f,.29f});
+        }
+        DrawBox(vp,{2.5f,-.42f,0},{5.0f,.035f,.035f},{.90f,.20f,.20f});
+        DrawBox(vp,{0,2.0f,0},{.035f,4.0f,.035f},{.20f,.85f,.35f});
+        DrawBox(vp,{0,-.42f,2.5f},{.035f,.035f,5.0f},{.20f,.48f,.95f});
         // Work table and a simple gantry workcell.
         DrawBox(vp,{0,-.25f,0},{8,.35f,5},{.20f,.26f,.32f});
         DrawBox(vp,{0,1.85f,-1.8f},{7,.25f,.28f},{.27f,.34f,.40f});
@@ -99,6 +110,7 @@ namespace CadViewer
         // Live position marker.
         DrawBox(vp,{toolX,.015f,-1.2f},{.10f,.05f,.10f},{.20f,.88f,.62f});
         glBindVertexArray(0); glUseProgram(0);
+        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         (void)playing; (void)reverse; (void)speed;
     }
 }

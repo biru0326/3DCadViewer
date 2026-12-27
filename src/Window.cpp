@@ -35,6 +35,25 @@ namespace CadViewer
 
         // Make OpenGL context current on this thread
         glfwMakeContextCurrent(m_handle);
+        glfwSetWindowUserPointer(m_handle, this);
+        glfwSetScrollCallback(m_handle, ScrollCallback);
+        HWND native = glfwGetWin32Window(m_handle);
+        HMENU bar = CreateMenu();
+        HMENU view = CreatePopupMenu();
+        AppendMenuW(view, MF_STRING, Iso, L"Isometric\t1");
+        AppendMenuW(view, MF_STRING, Front, L"Front\t2");
+        AppendMenuW(view, MF_STRING, Top, L"Top\t3");
+        AppendMenuW(view, MF_STRING, Right, L"Right\t4");
+        AppendMenuW(view, MF_STRING, Bottom, L"Bottom\t5");
+        AppendMenuW(view, MF_STRING, Left, L"Left\t6");
+        AppendMenuW(view, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(view, MF_STRING, Shaded, L"Shaded view");
+        AppendMenuW(view, MF_STRING, Wireframe, L"Wireframe view\tW");
+        AppendMenuW(view, MF_STRING, ResetView, L"Reset camera");
+        AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(view), L"View");
+        SetMenu(native, bar); DrawMenuBar(native);
+        SetWindowLongPtrW(native, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
+        m_previousWndProc = reinterpret_cast<WNDPROC>(SetWindowLongPtrW(native, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(NativeWindowProc)));
 
         // Enable vertical synchronization
         glfwSwapInterval(1);
@@ -68,5 +87,52 @@ namespace CadViewer
     GLFWwindow* Window::GetHandle() const
     {
         return m_handle;
+    }
+
+    void Window::ScrollCallback(GLFWwindow* handle, double, double y)
+    {
+        auto* self = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+        if (self) self->m_scroll += static_cast<float>(y);
+    }
+
+    float Window::ConsumeScroll()
+    {
+        float value = m_scroll;
+        m_scroll = 0.0f;
+        return value;
+    }
+
+    int Window::ConsumeMenuAction()
+    {
+        int action=m_menuAction; m_menuAction=NoAction; return action;
+    }
+
+    LRESULT CALLBACK Window::NativeWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+    {
+        auto* self=reinterpret_cast<Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        if (self && message==WM_COMMAND) {
+            int command=LOWORD(wParam);
+            if (command>=Iso && command<=ResetView) { self->m_menuAction=command; return 0; }
+        }
+        if (self && message==WM_CONTEXTMENU) {
+            HMENU popup=CreatePopupMenu();
+            AppendMenuW(popup, MF_STRING, Iso, L"Isometric");
+            AppendMenuW(popup, MF_STRING, Front, L"Front");
+            AppendMenuW(popup, MF_STRING, Top, L"Top");
+            AppendMenuW(popup, MF_STRING, Right, L"Right");
+            AppendMenuW(popup, MF_STRING, Bottom, L"Bottom");
+            AppendMenuW(popup, MF_STRING, Left, L"Left");
+            AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
+            AppendMenuW(popup, MF_STRING, Shaded, L"Shaded view");
+            AppendMenuW(popup, MF_STRING, Wireframe, L"Wireframe view");
+            AppendMenuW(popup, MF_STRING, ResetView, L"Reset camera");
+            POINT point{static_cast<short>(LOWORD(lParam)), static_cast<short>(HIWORD(lParam))};
+            if (point.x==-1 && point.y==-1) { RECT r{}; GetWindowRect(hwnd,&r); point={r.left+200,r.top+120}; }
+            UINT selected=TrackPopupMenu(popup, TPM_RIGHTBUTTON|TPM_RETURNCMD, point.x, point.y, 0, hwnd, nullptr);
+            if (selected>=Iso && selected<=ResetView) self->m_menuAction=static_cast<int>(selected);
+            DestroyMenu(popup);
+            return 0;
+        }
+        return self && self->m_previousWndProc ? CallWindowProcW(self->m_previousWndProc,hwnd,message,wParam,lParam) : DefWindowProcW(hwnd,message,wParam,lParam);
     }
 }

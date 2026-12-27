@@ -12,7 +12,8 @@ namespace CadViewer
     public:
         ~Renderer();
         void Initialize();
-        void Render(float time, bool playing, bool reverse, float speed);
+        void Render(float time, bool playing, bool reverse, float speed,
+                    float yaw, float pitch, float distance, const glm::vec3& target, bool wireframe);
     private:
         GLuint m_program = 0;
         GLuint m_vao = 0;
