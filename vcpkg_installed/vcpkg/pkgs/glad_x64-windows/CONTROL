@@ -1,0 +1,15 @@
+Package: glad
+Version: 0.1.36
+Port-Version: 1
+Depends: egl-registry, opengl-registry, vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 7bca51aa3f4c9c3c7e48b1682cc63216a8193ad82d5183a44f9b0253e2ac2287
+Description: Multi-Language Vulkan/GL/GLES/EGL/GLX/WGL Loader-Generator based on the official specs.
+Default-Features: loader
+
+Package: glad
+Feature: loader
+Architecture: x64-windows
+Multi-Arch: same
+Description: Generate loader logic.

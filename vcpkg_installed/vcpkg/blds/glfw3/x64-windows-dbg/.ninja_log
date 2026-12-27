@@ -1,0 +1,26 @@
+# ninja log v7
+231	841	8200868269149756	src/CMakeFiles/glfw.dir/null_joystick.c.obj	d0868116bc999450
+95	872	8200868267782458	src/CMakeFiles/glfw.dir/platform.c.obj	8672f6588f664436
+201	886	8200868268843410	src/CMakeFiles/glfw.dir/null_monitor.c.obj	b61da372afdbed9b
+76	899	8200868267596141	src/CMakeFiles/glfw.dir/monitor.c.obj	bbd58fb534b4913
+212	912	8200868268960243	src/CMakeFiles/glfw.dir/null_window.c.obj	d026b8559d877704
+109	925	8200868267923677	src/CMakeFiles/glfw.dir/vulkan.c.obj	cd83d21130e6257
+42	938	8200868267249080	src/CMakeFiles/glfw.dir/init.c.obj	a72848cecf79519f
+21	951	8200868267067154	src/CMakeFiles/glfw.dir/context.c.obj	32d103aa6971d378
+123	963	8200868268066143	src/CMakeFiles/glfw.dir/window.c.obj	32e0a5718dfb5f7e
+56	1047	8200868267404588	src/CMakeFiles/glfw.dir/input.c.obj	92958f0d93594338
+185	1198	8200868268684075	src/CMakeFiles/glfw.dir/null_init.c.obj	86c2b6278095e8b9
+168	1210	8200868268523017	src/CMakeFiles/glfw.dir/osmesa_context.c.obj	3ee6a02a6001f4f
+145	1238	8200868268281183	src/CMakeFiles/glfw.dir/egl_context.c.obj	814de8f62b38275b
+965	1320	8200868276483982	src/CMakeFiles/glfw.dir/glfw.rc.res	a18506d5404cdbde
+886	1433	8200868275695650	src/CMakeFiles/glfw.dir/win32_thread.c.obj	25ea67b0a1b8762b
+951	1459	8200868276351268	src/CMakeFiles/glfw.dir/wgl_context.c.obj	9b13d4e8b2bd864a
+900	1470	8200868275838042	src/CMakeFiles/glfw.dir/win32_init.c.obj	6e1bbd27d08667e8
+855	1479	8200868275391082	src/CMakeFiles/glfw.dir/win32_module.c.obj	9ec0789aafd5eb7d
+873	1485	8200868275568584	src/CMakeFiles/glfw.dir/win32_time.c.obj	f462cf4bcc659533
+938	1491	8200868276212742	src/CMakeFiles/glfw.dir/win32_window.c.obj	2b6f252829cb1150
+913	1508	8200868275961123	src/CMakeFiles/glfw.dir/win32_joystick.c.obj	300cf521de3d8c4d
+926	1587	8200868276089357	src/CMakeFiles/glfw.dir/win32_monitor.c.obj	b82f3a66b2013fb5
+1588	2052	8200868287034905	src/glfw3.dll	fba5ba0bf20716dc
+1588	2052	8200868287034905	src/glfw3dll.lib	fba5ba0bf20716dc
+2053	2430	8200868287368309	CMakeFiles/install.util	cdc9ec5fd1e3cae2

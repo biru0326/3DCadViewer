@@ -1,0 +1,8 @@
+# ninja log v7
+18	2691	8200868154072811	include/glad/glad.h	46ec41e214046cc2
+18	2691	8200868154072811	src/glad.c	46ec41e214046cc2
+18	2691	8200868154072811	C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-dbg/include/glad/glad.h	46ec41e214046cc2
+18	2691	8200868154072811	C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-dbg/src/glad.c	46ec41e214046cc2
+2698	4141	8200868155757000	CMakeFiles/glad.dir/src/glad.c.obj	b34ed8e1c60e7cc6
+4142	4256	8200868170199168	glad.lib	8eff5d6dee0e884a
+4256	4539	8200868171219032	CMakeFiles/install.util	ca7945f379fc4ebc

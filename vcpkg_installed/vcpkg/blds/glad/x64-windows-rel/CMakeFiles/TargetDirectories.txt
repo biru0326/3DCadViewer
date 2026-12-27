@@ -1,0 +1,7 @@
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/glad-generate-files.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/glad.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/edit_cache.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/rebuild_cache.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/list_install_components.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/install.dir
+C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glad/x64-windows-rel/CMakeFiles/install/local.dir

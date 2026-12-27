@@ -1,0 +1,8 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glm/x64-windows-dbg/cmake_install.cmake",
+		"C:/Coding/CadViewer/vcpkg_installed/vcpkg/blds/glm/x64-windows-dbg/glm/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
