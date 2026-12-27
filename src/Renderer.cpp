@@ -59,6 +59,15 @@ namespace CadViewer
         return distance>0.0f;
     }
 
+    static float NiceGridStep(float desired)
+    {
+        desired=std::max(desired,1e-5f);
+        float power=std::pow(10.0f,std::floor(std::log10(desired)));
+        float scaled=desired/power;
+        float nice=scaled<1.5f?1.0f:(scaled<3.5f?2.0f:(scaled<7.5f?5.0f:10.0f));
+        return nice*power;
+    }
+
     static GLuint Compile(GLenum type, const char* source)
     {
         GLuint shader = glCreateShader(type);
@@ -157,14 +166,28 @@ namespace CadViewer
         glm::mat4 vp = projection * view;
         glPolygonMode(GL_FRONT_AND_BACK, wireframe ? GL_LINE : GL_FILL);
         glUseProgram(m_program); glBindVertexArray(m_vao);
-        // World grid and RGB world axes.
-        for (int i=-10; i<=10; ++i) {
-            DrawBox(vp,{float(i),-.46f,0},{.012f,.012f,20.0f},{.18f,.23f,.29f},camera);
-            DrawBox(vp,{0,-.46f,float(i)},{20.0f,.012f,.012f},{.18f,.23f,.29f},camera);
+        // Keep the reference grid and axes near the active model and scale them to its bounds.
+        bool imported=!m_cpuMesh.empty();
+        glm::vec3 gridCenter=imported?target:glm::vec3(0.0f);
+        glm::vec3 meshSize=imported?m_cpuMesh.maximum-m_cpuMesh.minimum:glm::vec3(8.0f,4.0f,5.0f);
+        float gridSpan=imported?std::max({meshSize.x,meshSize.y,meshSize.z,.1f})*1.5f:10.0f;
+        float gridStep=imported?NiceGridStep(gridSpan/10.0f):1.0f;
+        float lineWidth=std::max(gridStep*.012f,.012f);
+        float gridY=imported?m_cpuMesh.minimum.y-std::max(meshSize.y*.025f,gridStep*.04f):-.46f;
+        glm::vec3 gridColor=imported?glm::vec3(.28f,.34f,.40f):glm::vec3(.18f,.23f,.29f);
+        for(int i=-10;i<=10;++i) {
+            float offset=static_cast<float>(i)*gridStep;
+            DrawBox(vp,{gridCenter.x+offset,gridY,gridCenter.z},{lineWidth,lineWidth,gridSpan*2.0f},gridColor,camera);
+            DrawBox(vp,{gridCenter.x,gridY,gridCenter.z+offset},{gridSpan*2.0f,lineWidth,lineWidth},gridColor,camera);
         }
-        DrawBox(vp,{2.5f,-.42f,0},{5.0f,.035f,.035f},{.90f,.20f,.20f},camera);
-        DrawBox(vp,{0,2.0f,0},{.035f,4.0f,.035f},{.20f,.85f,.35f},camera);
-        DrawBox(vp,{0,-.42f,2.5f},{.035f,.035f,5.0f},{.20f,.48f,.95f},camera);
+        float axisSpan=imported?gridSpan*.65f:5.0f;
+        float axisWidth=std::max(lineWidth*2.0f,.035f);
+        float axisY=imported?target.y:gridY+axisWidth*.5f;
+        DrawBox(vp,{gridCenter.x,axisY,gridCenter.z},{axisSpan*2.0f,axisWidth,axisWidth},{1.0f,.16f,.12f},camera);
+        float yLow=imported?gridY:axisY;
+        float yHigh=imported?target.y+gridSpan:axisY+4.0f;
+        DrawBox(vp,{gridCenter.x,(yLow+yHigh)*.5f,gridCenter.z},{axisWidth,yHigh-yLow,axisWidth},{.15f,1.0f,.30f},camera);
+        DrawBox(vp,{gridCenter.x,axisY,gridCenter.z},{axisWidth,axisWidth,axisSpan*2.0f},{.15f,.48f,1.0f},camera);
         for(const auto& box:boxes) DrawBox(vp,box.position,box.size,box.color,camera);
         if (m_meshVertexCount>0) {
             glBindVertexArray(m_meshVao);
