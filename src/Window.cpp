@@ -37,6 +37,7 @@ namespace CadViewer
         glfwMakeContextCurrent(m_handle);
         glfwSetWindowUserPointer(m_handle, this);
         glfwSetScrollCallback(m_handle, ScrollCallback);
+        glfwSetMouseButtonCallback(m_handle, MouseButtonCallback);
         HWND native = glfwGetWin32Window(m_handle);
         HMENU bar = CreateMenu();
         HMENU view = CreatePopupMenu();
@@ -96,6 +97,34 @@ namespace CadViewer
         if (self) self->m_scroll += static_cast<float>(y);
     }
 
+    void Window::MouseButtonCallback(GLFWwindow* handle, int button, int action, int)
+    {
+        auto* self=static_cast<Window*>(glfwGetWindowUserPointer(handle));
+        if (self && button==GLFW_MOUSE_BUTTON_RIGHT && action==GLFW_PRESS) self->ShowContextMenu();
+    }
+
+    void Window::ShowContextMenu()
+    {
+        HWND hwnd=glfwGetWin32Window(m_handle);
+        HMENU popup=CreatePopupMenu();
+        AppendMenuW(popup, MF_STRING, Iso, L"Isometric");
+        AppendMenuW(popup, MF_STRING, Front, L"Front");
+        AppendMenuW(popup, MF_STRING, Top, L"Top");
+        AppendMenuW(popup, MF_STRING, Right, L"Right");
+        AppendMenuW(popup, MF_STRING, Bottom, L"Bottom");
+        AppendMenuW(popup, MF_STRING, Left, L"Left");
+        AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(popup, MF_STRING, Shaded, L"Shaded view");
+        AppendMenuW(popup, MF_STRING, Wireframe, L"Wireframe view");
+        AppendMenuW(popup, MF_STRING, ResetView, L"Reset view to origin");
+        AppendMenuW(popup, MF_STRING, ClearSelection, L"Clear face selection");
+        POINT point{};
+        GetCursorPos(&point);
+        UINT selected=TrackPopupMenu(popup, TPM_RIGHTBUTTON|TPM_RETURNCMD, point.x, point.y, 0, hwnd, nullptr);
+        if ((selected>=Iso && selected<=ResetView) || selected==ClearSelection) m_menuAction=static_cast<int>(selected);
+        DestroyMenu(popup);
+    }
+
     float Window::ConsumeScroll()
     {
         float value = m_scroll;
@@ -116,23 +145,7 @@ namespace CadViewer
             if (command>=Iso && command<=ClearSelection) { self->m_menuAction=command; return 0; }
         }
         if (self && message==WM_CONTEXTMENU) {
-            HMENU popup=CreatePopupMenu();
-            AppendMenuW(popup, MF_STRING, Iso, L"Isometric");
-            AppendMenuW(popup, MF_STRING, Front, L"Front");
-            AppendMenuW(popup, MF_STRING, Top, L"Top");
-            AppendMenuW(popup, MF_STRING, Right, L"Right");
-            AppendMenuW(popup, MF_STRING, Bottom, L"Bottom");
-            AppendMenuW(popup, MF_STRING, Left, L"Left");
-            AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
-            AppendMenuW(popup, MF_STRING, Shaded, L"Shaded view");
-            AppendMenuW(popup, MF_STRING, Wireframe, L"Wireframe view");
-            AppendMenuW(popup, MF_STRING, ResetView, L"Reset view to origin");
-            AppendMenuW(popup, MF_STRING, ClearSelection, L"Clear face selection");
-            POINT point{static_cast<short>(LOWORD(lParam)), static_cast<short>(HIWORD(lParam))};
-            if (point.x==-1 && point.y==-1) { RECT r{}; GetWindowRect(hwnd,&r); point={r.left+200,r.top+120}; }
-            UINT selected=TrackPopupMenu(popup, TPM_RIGHTBUTTON|TPM_RETURNCMD, point.x, point.y, 0, hwnd, nullptr);
-            if ((selected>=Iso && selected<=ResetView) || selected==ClearSelection) self->m_menuAction=static_cast<int>(selected);
-            DestroyMenu(popup);
+            self->ShowContextMenu();
             return 0;
         }
         return self && self->m_previousWndProc ? CallWindowProcW(self->m_previousWndProc,hwnd,message,wParam,lParam) : DefWindowProcW(hwnd,message,wParam,lParam);
