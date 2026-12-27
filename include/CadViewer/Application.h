@@ -3,6 +3,7 @@
 
 #include "CadViewer/Window.h"
 #include "CadViewer/Renderer.h"
+#include <chrono>
 
 namespace CadViewer
 {
@@ -17,5 +18,9 @@ namespace CadViewer
     private:
         Window m_window;
         Renderer m_renderer;
+        float m_time = 0.0f;
+        float m_speed = 0.25f;
+        bool m_playing = true;
+        bool m_reverse = false;
     };
 }
