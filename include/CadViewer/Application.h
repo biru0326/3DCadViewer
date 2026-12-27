@@ -4,6 +4,8 @@
 #include "CadViewer/Window.h"
 #include "CadViewer/Renderer.h"
 #include <chrono>
+#include <filesystem>
+#include <string>
 
 namespace CadViewer
 {
@@ -28,5 +30,12 @@ namespace CadViewer
         glm::vec3 m_target{0.0f, 0.5f, 0.0f};
         bool m_wireframe = false;
         int m_selection = 0;
+        bool m_showTestScene = true;
+        MeshData m_importedMesh;
+        std::string m_modelLabel;
+        std::string m_statusMessage;
+        void LoadModel(const std::filesystem::path& path);
+        void BrowseForModel();
+        float FitDistance() const;
     };
 }

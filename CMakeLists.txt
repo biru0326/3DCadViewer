@@ -21,6 +21,8 @@ add_executable(CadViewer
     src/Application.cpp
     src/Window.cpp
     src/Renderer.cpp
+    src/testfile.cpp
+    src/ModelLoader.cpp
 )
 
 target_include_directories(CadViewer PRIVATE
@@ -33,6 +35,7 @@ target_link_libraries(CadViewer PRIVATE
     glad::glad
     glm::glm
     OpenGL::GL
+    comdlg32
 )
 
 if(MSVC)

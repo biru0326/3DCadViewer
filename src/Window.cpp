@@ -38,8 +38,12 @@ namespace CadViewer
         glfwSetWindowUserPointer(m_handle, this);
         glfwSetScrollCallback(m_handle, ScrollCallback);
         glfwSetMouseButtonCallback(m_handle, MouseButtonCallback);
+        glfwSetDropCallback(m_handle, DropCallback);
         HWND native = glfwGetWin32Window(m_handle);
         HMENU bar = CreateMenu();
+        HMENU file = CreatePopupMenu();
+        AppendMenuW(file, MF_STRING, OpenFile, L"Open model...\tCtrl+O");
+        AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(file), L"File");
         HMENU view = CreatePopupMenu();
         AppendMenuW(view, MF_STRING, Iso, L"Isometric\t1");
         AppendMenuW(view, MF_STRING, Front, L"Front\t2");
@@ -50,7 +54,9 @@ namespace CadViewer
         AppendMenuW(view, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(view, MF_STRING, Shaded, L"Shaded view");
         AppendMenuW(view, MF_STRING, Wireframe, L"Wireframe view\tW");
-        AppendMenuW(view, MF_STRING, ResetView, L"Reset view to origin");
+        AppendMenuW(view, MF_STRING, ResetView, L"Reset view / fit");
+        AppendMenuW(view, MF_STRING, ZoomIn, L"Zoom in\t+");
+        AppendMenuW(view, MF_STRING, ZoomOut, L"Zoom out\t-");
         AppendMenuW(view, MF_STRING, ClearSelection, L"Clear face selection\tEsc");
         AppendMenuW(bar, MF_POPUP, reinterpret_cast<UINT_PTR>(view), L"View");
         SetMenu(native, bar); DrawMenuBar(native);
@@ -103,6 +109,12 @@ namespace CadViewer
         if (self && button==GLFW_MOUSE_BUTTON_RIGHT && action==GLFW_PRESS) self->ShowContextMenu();
     }
 
+    void Window::DropCallback(GLFWwindow* handle, int count, const char** paths)
+    {
+        auto* self=static_cast<Window*>(glfwGetWindowUserPointer(handle));
+        if(self && count>0 && paths && paths[0]) self->m_droppedPath=paths[0];
+    }
+
     void Window::ShowContextMenu()
     {
         HWND hwnd=glfwGetWin32Window(m_handle);
@@ -116,12 +128,16 @@ namespace CadViewer
         AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
         AppendMenuW(popup, MF_STRING, Shaded, L"Shaded view");
         AppendMenuW(popup, MF_STRING, Wireframe, L"Wireframe view");
-        AppendMenuW(popup, MF_STRING, ResetView, L"Reset view to origin");
+        AppendMenuW(popup, MF_STRING, ResetView, L"Reset view / fit");
+        AppendMenuW(popup, MF_STRING, ZoomIn, L"Zoom in");
+        AppendMenuW(popup, MF_STRING, ZoomOut, L"Zoom out");
         AppendMenuW(popup, MF_STRING, ClearSelection, L"Clear face selection");
+        AppendMenuW(popup, MF_SEPARATOR, 0, nullptr);
+        AppendMenuW(popup, MF_STRING, OpenFile, L"Open model...");
         POINT point{};
         GetCursorPos(&point);
         UINT selected=TrackPopupMenu(popup, TPM_RIGHTBUTTON|TPM_RETURNCMD, point.x, point.y, 0, hwnd, nullptr);
-        if ((selected>=Iso && selected<=ResetView) || selected==ClearSelection) m_menuAction=static_cast<int>(selected);
+        if ((selected>=Iso && selected<=ResetView) || selected==ClearSelection || selected==OpenFile || selected==ZoomIn || selected==ZoomOut) m_menuAction=static_cast<int>(selected);
         DestroyMenu(popup);
     }
 
@@ -137,12 +153,17 @@ namespace CadViewer
         int action=m_menuAction; m_menuAction=NoAction; return action;
     }
 
+    std::string Window::ConsumeDroppedPath()
+    {
+        std::string path=std::move(m_droppedPath); m_droppedPath.clear(); return path;
+    }
+
     LRESULT CALLBACK Window::NativeWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         auto* self=reinterpret_cast<Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
         if (self && message==WM_COMMAND) {
             int command=LOWORD(wParam);
-            if (command>=Iso && command<=ClearSelection) { self->m_menuAction=command; return 0; }
+            if (command>=Iso && command<=ZoomOut) { self->m_menuAction=command; return 0; }
         }
         if (self && message==WM_CONTEXTMENU) {
             self->ShowContextMenu();
