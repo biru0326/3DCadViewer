@@ -29,6 +29,10 @@ target_include_directories(CadViewer PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+target_compile_definitions(CadViewer PRIVATE
+    CADVIEWER_SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders"
+)
+
 
 target_link_libraries(CadViewer PRIVATE
     glfw

@@ -4,11 +4,26 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <algorithm>
+#include <fstream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 
 namespace CadViewer
 {
+    static std::string ReadShaderFile(const char* name)
+    {
+#ifdef CADVIEWER_SHADER_DIR
+        std::string path=std::string(CADVIEWER_SHADER_DIR)+"/"+name;
+#else
+        std::string path=std::string("shaders/")+name;
+#endif
+        std::ifstream file(path,std::ios::binary);
+        if(!file) throw std::runtime_error("Could not open shader file: "+path);
+        std::ostringstream contents; contents<<file.rdbuf();
+        return contents.str();
+    }
+
     static bool HitBox(const glm::vec3& origin, const glm::vec3& direction,
                        const glm::vec3& center, const glm::vec3& size, float& hit, int& face)
     {
@@ -60,31 +75,9 @@ namespace CadViewer
         if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
             throw std::runtime_error("Failed to initialize GLAD");
 
-        const char* vs = R"(#version 330 core
-            layout(location=0) in vec3 aPosition;
-            uniform mat4 uMvp;
-            uniform mat4 uModel;
-            out vec3 vWorldPosition;
-            void main(){ vec4 world=uModel*vec4(aPosition,1.0); vWorldPosition=world.xyz; gl_Position=uMvp*vec4(aPosition,1.0); }
-        )";
-        const char* fs = R"(#version 330 core
-            out vec4 fragColor;
-            uniform vec3 uColor;
-            uniform vec3 uCamera;
-            in vec3 vWorldPosition;
-            void main(){
-                vec3 normal=normalize(cross(dFdx(vWorldPosition),dFdy(vWorldPosition)));
-                vec3 viewDirection=normalize(uCamera-vWorldPosition);
-                if(dot(normal,viewDirection)<0.0) normal=-normal;
-                vec3 lightDirection=normalize(vec3(-0.45,0.82,0.38));
-                float diffuse=max(dot(normal,lightDirection),0.0);
-                float fill=max(dot(normal,normalize(vec3(0.55,0.25,-0.50))),0.0);
-                vec3 lit=uColor*(0.30+0.52*diffuse+0.18*fill);
-                float specular=pow(max(dot(reflect(-lightDirection,normal),viewDirection),0.0),28.0)*0.12;
-                fragColor=vec4(lit+vec3(specular),1.0);
-            }
-        )";
-        GLuint v = Compile(GL_VERTEX_SHADER, vs), f = Compile(GL_FRAGMENT_SHADER, fs);
+        std::string vs=ReadShaderFile("scene.vert"), fs=ReadShaderFile("scene.frag");
+        const char* vertexSource=vs.c_str(); const char* fragmentSource=fs.c_str();
+        GLuint v = Compile(GL_VERTEX_SHADER, vertexSource), f = Compile(GL_FRAGMENT_SHADER, fragmentSource);
         m_program = glCreateProgram(); glAttachShader(m_program, v); glAttachShader(m_program, f);
         glLinkProgram(m_program); glDeleteShader(v); glDeleteShader(f);
         GLint ok = GL_FALSE; glGetProgramiv(m_program, GL_LINK_STATUS, &ok);
