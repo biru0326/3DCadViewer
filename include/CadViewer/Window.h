@@ -36,6 +36,8 @@ namespace CadViewer
         int m_menuAction = 0;
         WNDPROC m_previousWndProc = nullptr;
         static void ScrollCallback(GLFWwindow* handle, double x, double y);
+        static void MouseButtonCallback(GLFWwindow* handle, int button, int action, int mods);
+        void ShowContextMenu();
         static LRESULT CALLBACK NativeWindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
     };
 }
